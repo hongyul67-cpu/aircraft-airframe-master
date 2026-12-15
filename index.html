@@ -165,6 +165,7 @@ span.gi-veil{display:inline-block}
 #bp-in:has(.bp-bl:not(.on)) .gi-qlock,#bp-zin:has(.bp-bl:not(.on)) .gi-qlock{display:inline-block}
 .ps-root .gi-qlock{display:none!important}
 </style>
+<script src="slide-materials.js"></script>
 </head>
 <body data-build="73d369ae">
 
@@ -309,7 +310,7 @@ function openBoardPro(){
               run:{ kind:'blank' } });
   BoardPro.open({
     title:'📽️ 항공기 기체정비 · 수업 슬라이드',
-    sub:'요점 → <b>발문</b> → 퀴즈 → 정답을 하나씩 엽니다. 화면 어디든 바로 판서됩니다.<br>'+
+    sub:'그림에서 먼저 고르고 설명한 뒤 <b>같이 복습하자</b>를 엽니다. 형성평가는 단원 끝에서 엽니다. 화면 어디든 바로 판서됩니다.<br>'+
         '요점 속 <b>파란 빈칸</b>은 눌러야 답이 보입니다.',
     menu: menu,
     /* 그림은 figs.js — 배우기 카드와 같은 그림. 빈칸 정답이 되는 이름표는 ? 로 가린다 */
@@ -1266,7 +1267,14 @@ async function unlockBank(pw, quiet){
         + (info.sem ? '<br><span style="color:var(--dim)">' + info.sem + '학기 교사 코드로 열었어요</span>' : '');
     }
     say('✅ 자료 '+LEARN.length+'장 · 문항 '+QUESTIONS.length+'개가 열렸어요!' + extra, 'ok');
+    if(window.LESSON) bindAirframeSlides(window.LESSON);
     boot();
+    const slideQuery = new URLSearchParams(location.search);
+    if(slideQuery.has('bp-slide') || slideQuery.has('bp-sheet')){
+      const launch = () => { if(window.BoardPro && window.LESSON) openBoardPro(); };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',launch,{once:true});
+      else launch();
+    }
     setTimeout(()=>{ $('#lock').hidden = true; }, extra ? 2600 : 400);
     return true;
   }catch(e){

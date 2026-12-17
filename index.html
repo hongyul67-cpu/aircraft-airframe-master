@@ -164,6 +164,30 @@ span.gi-veil{display:inline-block}
 .gi-qlock{display:none;font-size:.78em;font-weight:700;background:#fff;color:#2b2f3a;border:2px solid #c9d3ea;border-radius:10px;padding:.05em .6em;margin-right:.45em;vertical-align:middle}
 #bp-in:has(.bp-bl:not(.on)) .gi-qlock,#bp-zin:has(.bp-bl:not(.on)) .gi-qlock{display:inline-block}
 .ps-root .gi-qlock{display:none!important}
+
+/* 게임 링크로 연 동안만 수업 메뉴를 도구로 접습니다. */
+@media screen {
+ html[data-play-tone]:not([data-play-extras]):has(#lesson-game-strip button:not([hidden])) #app:has(#view #gBack)>:is(p,details,.tabs,nav.card){display:none!important}
+ #view:has(#gBack){scroll-margin-top:72px}
+ #view #gBack{min-height:42px}
+ #view .card:has(#gBack) .muted{line-height:1.58}
+ #view .card:has(#gBack) .row{gap:8px}
+ #view :is(.opts,.gopts) button{min-height:46px;line-height:1.45;white-space:normal;overflow-wrap:anywhere}
+ #view :is(.opts,.gopts) button.correct{color:#12613d;background:#e5f8ed;border-color:#18784c;opacity:1}
+ #view :is(.opts,.gopts) button.wrong{color:#9c2828;background:#fff0ee;border-color:#cd554b;opacity:1}
+}
+
+#view .scale-figure{margin:14px 0}
+#view .scale-figure .fig{margin:0 0 8px;overscroll-behavior-x:contain;border:1px solid #d7e1ec;background:#fff;border-radius:10px}
+#view .scale-figure .fig svg{display:block;height:auto;width:100%;max-width:var(--scale-max);margin:auto}
+#view .scale-figure.zoomed .fig svg{width:var(--scale-width);max-width:none}
+#view .scale-figure figcaption{line-height:1.55;font-size:14px;font-weight:700;color:#374a63;overflow-wrap:anywhere}
+#view .scale-figure .zoom-row{display:flex;align-items:center;gap:10px;margin-top:8px}
+#view .scale-figure .zoom-row button{flex:none;min-height:44px;padding:7px 12px}
+#view .scale-figure .zoom-row span{font-size:13px;color:#43526a;line-height:1.5}
+#view .match{grid-template-columns:minmax(0,4fr) minmax(0,6fr)}
+#view .mcol button{white-space:normal;line-height:1.45;overflow-wrap:anywhere;padding:9px;min-height:44px}
+@media(max-width:490px){#view .match{gap:7px}#view .mcol button{font-size:14px;padding:8px 5px;word-break:keep-all}}
 </style>
 <script src="slide-materials.js"></script>
 </head>
@@ -667,12 +691,12 @@ function pipeFig(R,d1,d2,d3,d4){
   const shape='M'+x+' '+(y+d1)+'V'+(y+R)+'A'+R+' '+R+' 0 0 1 '+(x+R)+' '+y+
       'H'+(u-k)+'A'+R+' '+R+' 0 0 1 '+(u+r)+' '+(y+r)+
       'L'+(v-r)+' '+(b-r)+'A'+R+' '+R+' 0 0 0 '+(v+k)+' '+b+'H'+w;
-  const tag=(p,q,t,color='#173a55')=>'<text x="'+p+'" y="'+q+'" text-anchor="middle" font-size="13" fill="'+color+'" font-weight="700">'+t+'</text>';
+  const tag=(p,q,t,color='#173a55')=>'<text x="'+p+'" y="'+q+'" text-anchor="middle" font-size="13" fill="'+color+'" stroke="white" stroke-width="3" paint-order="stroke" font-weight="700">'+t+'</text>';
   return '<div class="fig"><svg style="width:100%;max-width:540px;height:auto" viewBox="0 0 400 230" role="img" aria-label="배관 도면 — ①'+d1+' ②'+d2+' ③'+d3+' ④'+d4+' R'+R+'">'
     + '<path d="M'+x+' 22H'+w+' M36 '+y+'H'+u+' M36 '+(y+d1)+'H'+x+' M38 '+y+'V'+(y+d1)+' M'+x+' 15V'+(y+R)+' M'+u+' 15V'+y+' M'+v+' 15V'+b+' M'+w+' 15V'+b+'" fill="none" '+line+'/>'
     + '<path d="'+shape+'" fill="none" stroke="#1266b6" stroke-linecap="round" stroke-width="4"/>'
-    + tag(23,y+d1/2,'① '+d1)+tag((x+u)/2,17,'② '+d2)+tag((u+v)/2,17,'④ '+d4)+tag((v+w)/2,17,'③ '+d3)
-    + tag(x-11,y+R+36,'A')+tag(x+4,y+4,'B')+tag((x+R+u-k)/2,y-8,'C')+tag(u+7,y-8,'D')
+    + tag(22,y+d1/2,'① '+d1)+tag((x+u)/2,17,'② '+d2)+tag((u+v)/2,17,'④ '+d4)+tag((v+w)/2,17,'③ '+d3)
+    + tag(x-11,y+R+36,'A')+tag(x-10,y-8,'B')+tag((x+R+u-k)/2,y-8,'C')+tag(u+7,y-8,'D')
     + tag((u+v)/2+13,(y+b)/2-6,'E')+tag(v-7,b+17,'F')+tag((w+v+k)/2,b-7,'G')
     + tag(x+23,y+R+1,'R'+R,'#7c3aed')+tag(u-13,y+27,'135°','#7c3aed')+tag(v+15,b-15,'135°','#7c3aed')
     + tag(x,y+d1+18,'원점')+tag(251,213,'단위 mm · 내각 135° → 굽힘각 45°')+'</svg></div>';
@@ -730,8 +754,10 @@ function gamePipe(v){
     const pct = Math.round(right / PIPE_ROWS.length * 100);
     c.querySelector('#pGo').disabled = true;
     c.querySelector('#pMsg').textContent = PIPE_ROWS.length+'칸 중 '+right+'칸 정답';
-    setTimeout(()=>gameFinish(v, gm, pct, right, PIPE_ROWS.length, sec, missed,
-      ['항공기 기체정비 배관계산 '+name+' '+pct+'점']), 1400);
+    const result=el('<button class="btn btn-primary" type="button">결과 보기</button>');
+    c.querySelector('#pGo').replaceWith(result);
+    result.onclick=()=>gameFinish(v, gm, pct, right, PIPE_ROWS.length, sec, missed,
+      ['항공기 기체정비 배관계산 '+name+' '+pct+'점']);
   };
 }
 
@@ -747,6 +773,23 @@ function gamePipe(v){
      sub    : 그 칸 안에서 더 지나온 작은 눈금 수 (mm 는 0~1, inch 는 0~3)
      subN   : 한 칸을 몇으로 나누는가 (mm 2 · inch 4)
    슬리브 눈금과 아래에 적는 설명이 서로 어긋나지 않게 한 곳에서 계산합니다. */
+function scaleFigure(card, legend){
+  const fig=card.querySelector('.fig'), svg=fig.querySelector('svg');
+  const width=svg.viewBox.baseVal.width;
+  const frame=el('<figure class="scale-figure"><figcaption></figcaption><div class="zoom-row"><button class="btn" type="button" aria-pressed="false">눈금 확대</button><span aria-live="polite"></span></div></figure>');
+  frame.style.setProperty('--scale-max',width*1.35+'px');
+  frame.style.setProperty('--scale-width',width*2.6+'px');
+  frame.querySelector('figcaption').textContent=legend;
+  fig.before(frame);frame.prepend(fig);
+  const toggle=frame.querySelector('button'), msg=frame.querySelector('span');
+  toggle.onclick=()=>{
+    const zoom=frame.classList.toggle('zoomed');
+    toggle.setAttribute('aria-pressed',String(zoom));
+    toggle.textContent=zoom?'전체 보기':'눈금 확대';
+    msg.textContent=zoom?'그림을 좌우로 움직여 눈금을 비교하세요.':'';
+    fig.tabIndex=zoom?0:-1;fig.scrollLeft=0;
+  };
+}
 function micDraw(m){
   const W = 440, H = 152, x0 = 32, y = 74, span = 250;
   const NMAJ = 10, step = span / NMAJ;
@@ -779,7 +822,7 @@ function micDraw(m){
        + ' fill="'+(k===0?'#e5484d':'#64748b')+'">'+idx+'</text>';
   }
   s += '<line x1="'+(x0-6)+'" y1="'+y+'" x2="'+(tx+76)+'" y2="'+y+'" stroke="#e5484d" stroke-width="1.4" stroke-dasharray="5 4"/>';
-  s += '<text x="'+x0+'" y="'+(H-10)+'" font-size="11.5" font-weight="700" fill="#6b7684">'+m.legend+'</text>';
+
   return s + '</svg></div>';
 }
 function micMake(){
@@ -837,6 +880,7 @@ function gameMic(v){
       + micDraw(m)
       + '<div class="opts" id="mo"></div><div id="mx"></div></div>');
     v.appendChild(c);
+    scaleFigure(c,m.legend);
     const box = c.querySelector('#mo');
     ch.forEach((t,idx)=>{
       const b = el('<button>'+t+'</button>');
@@ -948,8 +992,7 @@ function vernDraw(V, mainIdx, alignIdx){
   }
   s += '<text x="'+(x0-10)+'" y="'+(yV+16)+'" font-size="10.5" font-weight="800" fill="#6b7684"'
     + ' text-anchor="end">아들자</text>';
-  s += '<text x="'+x0+'" y="'+(H-6)+'" font-size="11.5" font-weight="700" fill="#6b7684">'
-    + V.headTxt + '</text>';
+
   return s + '</svg></div>';
 }
 function vernMake(){
@@ -1013,6 +1056,7 @@ function gameVern(v){
       + vernDraw(m.V, m.mainIdx, m.alignIdx)
       + '<div class="opts" id="vo"></div><div id="vx"></div></div>');
     v.appendChild(c);
+    scaleFigure(c,m.V.headTxt);
     const box = c.querySelector('#vo');
     ch.forEach((t,idx)=>{
       const b = el('<button>'+t+'</button>');
@@ -1095,7 +1139,7 @@ function gameMatch(v){
   const st = { sel:null, done:0, wrongN:0, missed:[], start:Date.now() };
 
   gameHead(v, gm, '<div class="muted" style="margin-top:8px"><b>'+set.name+'</b>'
-    + ' · 왼쪽 이름을 누르고 오른쪽에서 짝을 고르세요. 틀린 횟수만큼 점수가 깎입니다.</div>');
+    + ' · 이름을 누른 뒤 알맞은 설명을 고르세요. 틀린 횟수만큼 점수가 깎입니다.</div>');
   const c = el('<div class="card"><div class="match">'
     + '<div class="mcol" id="mL"><div class="lb">이름</div></div>'
     + '<div class="mcol" id="mR"><div class="lb">하는 일</div></div></div>'
@@ -1116,13 +1160,14 @@ function gameMatch(v){
     const b = el('<button data-i="'+o.i+'">'+o.t+'</button>');
     b.onclick = ()=>{
       if(b.classList.contains('done')) return;
-      if(!st.sel){ c.querySelector('#mMsg').textContent = '왼쪽에서 이름을 먼저 고르세요.'; return; }
+      if(!st.sel){ c.querySelector('#mMsg').textContent = '이름을 먼저 고르세요.'; return; }
       const li = st.sel.dataset.i, ok = li === b.dataset.i;
       if(ok){
         st.sel.classList.remove('sel'); st.sel.classList.add('done'); b.classList.add('done');
         st.done++;
         try{ if(window.FX) FX.ok(b); }catch(e){ console.warn('FX',e); }
       } else {
+        st.sel.classList.remove('sel');
         st.wrongN++;
         st.missed.push(pairs[li][0]+' 을(를) 잘못 이었습니다');
         b.classList.add('miss'); setTimeout(()=>b.classList.remove('miss'), 420);
@@ -1134,7 +1179,7 @@ function gameMatch(v){
       if(st.done >= pairs.length){
         const sec = Math.round((Date.now()-st.start)/1000);
         const pct = Math.max(0, Math.round((pairs.length - st.wrongN) / pairs.length * 100));
-        setTimeout(()=>gameFinish(v, gm, pct, pairs.length - Math.min(st.wrongN,pairs.length),
+        setTimeout(()=>c.isConnected && gameFinish(v, gm, pct, pairs.length - Math.min(st.wrongN,pairs.length),
           pairs.length, sec, [...new Set(st.missed)],
           ['항공기 기체정비 명칭잇기 '+set.name+' '+pct+'점']), 500);
       }

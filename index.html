@@ -714,7 +714,7 @@ function gamePipe(v){
 
   gameHead(v, gm, '<div class="muted" style="margin-top:8px">'
     + '<b>'+name+'</b> · 굽힘 반지름 R'+R+' · 단위 mm<br>'
-    + '중간 반올림 없이 계산하고 소수 첫째 자리까지 쓰세요. 각도 변환과 원호 계산 모두 π = 3.14입니다. <b>±0.5 까지 맞는 것으로 봅니다.</b> 채점은 한 번뿐입니다.</div>');
+    + '중간 반올림 없이 계산하고 소수 첫째 자리까지 쓰세요. 각도 변환과 원호 계산 모두 π = 3.14입니다. <b>소수 첫째 자리로 반올림한 각 칸의 정답에서 ±0.5 mm까지 인정합니다.</b> 채점은 한 번뿐입니다.</div>');
 
   const c = el('<div class="card">'
     + pipeFig(R, d1, d2, d3, d4)
@@ -739,8 +739,8 @@ function gamePipe(v){
       const inp = tr.querySelector('input');
       const raw = inp.value.trim();
       const got = /^\d+(?:\.\d+)?(?:\s*mm)?$/i.test(raw) ? Number(raw.replace(/\s*mm$/i,'')) : NaN;
-      const want = ans[k];
-      const ok = isFinite(got) && Math.abs(got - want) <= 0.5;
+      const want = Number(ans[k].toFixed(1));
+      const ok = isFinite(got) && Math.abs(got - want) <= 0.5 + 1e-10;
       tr.classList.add(ok ? 'ok' : 'bad');
       inp.disabled = true;
       if(ok) right++;
@@ -754,6 +754,16 @@ function gamePipe(v){
     const pct = Math.round(right / PIPE_ROWS.length * 100);
     c.querySelector('#pGo').disabled = true;
     c.querySelector('#pMsg').textContent = PIPE_ROWS.length+'칸 중 '+right+'칸 정답';
+    const why = {
+      A:'① − R', B:'반지름 R인 원둘레의 1/4', C:'② − R − K', D:'반지름 R인 원둘레의 1/8',
+      E:'④ ÷ sin45° − 2K', F:'D와 같은 45° 원호', G:'③ − K',
+      S1:'A', S2:'A + B + C', S3:'S2 + D + E', T:'S3 + F + G'
+    };
+    const proof = el('<section class="pipe-proof" style="margin:12px 0;line-height:1.65;overflow-wrap:anywhere">'
+      + '<b>구간별 풀이</b><p>굽힘부에서 직선 길이를 뺄 때 쓰는 K는 R × tan22.5°로 구합니다. 이 문제에서는 약 '+ans.K.toFixed(3)+' mm입니다. 합계는 각 구간을 반올림하기 전 값으로 계산합니다.</p>'
+      + PIPE_ROWS.map(k=>'<div><b>'+(PIPE_LABEL[k]||k)+'</b> · '+why[k]+' → '+ans[k].toFixed(1)+' mm</div>').join('')
+      + '</section>');
+    c.appendChild(proof);
     const result=el('<button class="btn btn-primary" type="button">결과 보기</button>');
     c.querySelector('#pGo').replaceWith(result);
     result.onclick=()=>gameFinish(v, gm, pct, right, PIPE_ROWS.length, sec, missed,
